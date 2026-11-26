@@ -12,6 +12,15 @@ tokel::stream! {
     const PACKAGE: &str = [< >]:environment[["CARGO_PKG_NAME"]];
     const MAJOR: u64 = [< >]:environment[["CARGO_PKG_VERSION_MAJOR"]]:unstringify;
     const NESTED_PACKAGE: &str = [< >]:environment[[[< "CARGO_" "PKG_NAME" >]:concatenate]];
+
+    const HELLO: u64 = [< hello >]:hash[[fnv1a as u64]];
+    const SAME_HELLO: u64 = [< "hello" >]:hash[[fnv1a(64) as become]];
+    const SEPARATE: (u64, u64) = ([< hello, world >]:hash[[fnv1a as u64]]);
+    const JOINED: u128 = [< "hello" "world" >]:concatenate:hash[[fnv1a as u128]];
+    const INFERRED: u128 = [< "helloworld" >]:hash[[fnv1a as become]];
+
+    struct Identity<const ID: u128>;
+    const HASH_IDENTITY: Identity<JOINED> = Identity::<[< helloworld >]:hash[[fnv1a as u128]]>;
 }
 
 macro_rules! captured_accessor {
@@ -49,4 +58,14 @@ fn environment_expands_and_composes_through_the_public_facade() {
     assert_eq!(PACKAGE, env!("CARGO_PKG_NAME"));
     assert_eq!(NESTED_PACKAGE, PACKAGE);
     assert_eq!(MAJOR, 0);
+}
+
+#[test]
+fn hash_expands_to_compile_time_integers_through_the_public_facade() {
+    assert_eq!(HELLO, 11_831_194_018_420_276_491);
+    assert_eq!(SAME_HELLO, HELLO);
+    assert_eq!(SEPARATE, (HELLO, 5_717_881_983_045_765_875));
+    assert_eq!(JOINED, INFERRED);
+
+    let Identity = HASH_IDENTITY;
 }

@@ -35,12 +35,13 @@
 //! | [`Case`]          | Converts identifiers and strings to a target [`CaseStyle`]. | `[< hello_world >]:case[[pascal]]` -> `HelloWorld` |
 //! | [`Flatten`]       | Recursively removes all group boundaries, flattening into a 1D stream. | `[< (()) [[Hello]] ([{ AA }]) >]:flatten` -> `Hello AA`. This is useful for getting rid of invisible `None`-delimited groups.  |
 //! | [`Encapsulate`]   | Wraps the input inside the given group argument delimiter. | `[< Hello >]:encapsulate[[()]]` -> `(Hello)` |
+//! | [`Hash`]          | Hashes each supported token into an integer literal. | `[< hello >]:hash[[fnv1a as u64]]` -> `11831194018420276491u64` |
 //!
 //! ## Notes
 //!
 //! * **Arguments:** Transformers can accept other transformer expressions as arguments. Inner expressions are evaluated first.
 //! * **State:** Stateful transformers (like [`Enumerate`]) keep their state for the lifetime of the registered instance.
-//! * **Details:** See the module-level documentation ([`iter`], [`string`], [`structure`], [`state`], [`environment`]) for specific argument types and behaviors.
+//! * **Details:** See the module-level documentation ([`iter`], [`string`], [`structure`], [`state`], [`environment`], [`hash`]) for specific argument types and behaviors.
 //!
 //! [`Transformer`]: tokel_engine::prelude::Transformer
 //! [`Reverse`]: iter::Reverse
@@ -63,6 +64,7 @@
 //! [`CaseStyle`]: string::CaseStyle
 //! [`Flatten`]: structure::Flatten
 //! [`Encapsulate`]: structure::Encapsulate
+//! [`Hash`]: hash::Hash
 //! [`iter`]: crate::iter
 //! [`string`]: crate::string
 //! [`structure`]: crate::structure
@@ -85,10 +87,12 @@ pub mod state;
 
 pub mod environment;
 
+pub mod hash;
+
 /// Registers all standard `Transformer`s into the provided `Registry`.
 ///
 /// This inserts the default transformers from the `string`, `iter`, `structure`,
-/// `state`, and `environment` modules.
+/// `state`, `environment`, and `hash` modules.
 ///
 /// # Errors
 ///
@@ -106,6 +110,8 @@ pub fn register(registry: &mut Registry) -> Result<(), Box<dyn Transformer>> {
     state::register(registry)?;
 
     environment::register(registry)?;
+
+    hash::register(registry)?;
 
     Ok(())
 }

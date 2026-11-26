@@ -1,0 +1,61 @@
+error: expected hash algorithm `fnv1a`
+ --> tests/ui/invalid_hash_arguments.rs:1:1
+  |
+1 | tokel::stream! { const _: u128 = [< a >]:hash[[]]; }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: this error originates in the macro `tokel::stream` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: unsupported hash algorithm, expected `fnv1a`
+ --> tests/ui/invalid_hash_arguments.rs:2:48
+  |
+2 | tokel::stream! { const _: u128 = [< a >]:hash[[unknown as u128]]; }
+  |                                                ^^^^^^^
+
+error: expected `as` after the hash algorithm
+ --> tests/ui/invalid_hash_arguments.rs:3:48
+  |
+3 | tokel::stream! { const _: u128 = [< a >]:hash[[fnv1a]]; }
+  |                                                ^^^^^
+
+error: expected hash output `u32`, `u64`, `u128`, or `become`
+ --> tests/ui/invalid_hash_arguments.rs:4:54
+  |
+4 | tokel::stream! { const _: u128 = [< a >]:hash[[fnv1a as]]; }
+  |                                                      ^^
+
+error: unsupported hash output, expected `u32`, `u64`, `u128`, or `become`
+ --> tests/ui/invalid_hash_arguments.rs:5:57
+  |
+5 | tokel::stream! { const _: u128 = [< a >]:hash[[fnv1a as f64]]; }
+  |                                                         ^^^
+
+error: unsupported hash output, expected `u32`, `u64`, `u128`, or `become`
+ --> tests/ui/invalid_hash_arguments.rs:6:57
+  |
+6 | tokel::stream! { const _: u128 = [< a >]:hash[[fnv1a as usize]]; }
+  |                                                         ^^^^^
+
+error: unexpected token
+ --> tests/ui/invalid_hash_arguments.rs:7:62
+  |
+7 | tokel::stream! { const _: u128 = [< a >]:hash[[fnv1a as u128 unexpected]]; }
+  |                                                              ^^^^^^^^^^
+
+error: unsupported hash width, expected `32`, `64`, or `128`
+ --> tests/ui/invalid_hash_arguments.rs:8:54
+  |
+8 | tokel::stream! { const _: u128 = [< a >]:hash[[fnv1a(16) as u128]]; }
+  |                                                      ^^
+
+error: hash output type must match the explicit FNV-1a width
+ --> tests/ui/invalid_hash_arguments.rs:9:61
+  |
+9 | tokel::stream! { const _: u128 = [< a >]:hash[[fnv1a(32) as u128]]; }
+  |                                                             ^^^^
+
+error: unexpected token, expected `)`
+  --> tests/ui/invalid_hash_arguments.rs:10:57
+   |
+10 | tokel::stream! { const _: u128 = [< a >]:hash[[fnv1a(64 128) as become]]; }
+   |                                                         ^^^
